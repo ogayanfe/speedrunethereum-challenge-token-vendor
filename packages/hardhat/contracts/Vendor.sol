@@ -7,6 +7,7 @@ import "./YourToken.sol";
 contract Vendor is Ownable
 {
     event BuyTokens(address buyer, uint256 amountOfETH, uint256 amountOfTokens);
+    event SellTokens(address seller, uint256  amountOfTokens, uint256 amountOfETH); 
 
     YourToken public yourToken;
     uint256 public constant tokensPerEth = 100; 
@@ -27,10 +28,12 @@ contract Vendor is Ownable
     function sellTokens(uint256 _amount) public
     {
         yourToken.transferFrom(msg.sender, address(this), _amount); 
-        uint256 amountOfEth = _amount  / tokensPerEth; 
-        require(amountOfEth >= address(this).balance);
-        (bool success, ) = payable(msg.sender).call{value: amountOfEth }(""); 
+        uint256 amountOfETH = _amount  / tokensPerEth; 
+        require(amountOfETH >= address(this).balance);
+        (bool success, ) = payable(msg.sender).call{value: amountOfETH }(""); 
         require(success, 'TRANSACTION FAILED');
+
+        emit SellTokens(msg.sender, _amount, amountOfETH);
     }
 
     function withdraw() public onlyOwner
